@@ -20,7 +20,7 @@ def get_file_content(working_directory, file_path):
                 file_content_string += more_characters
         return file_content_string
     except Exception as e:
-        return f"Error: {e}"
+        return f"Error: retrieving file content: {e}"
     
 
     
