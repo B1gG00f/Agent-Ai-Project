@@ -24,8 +24,21 @@ def main():
 
     client = genai.Client(api_key=api_key)
     messages = [types.Content(role="user", parts=[types.Part(text=prompt)])]
-    generate_content(client, messages, verbose, prompt)
+    
 
+    for i in range(20):
+        main_response, results = generate_content(client, messages, verbose, prompt)
+        if main_response.candidates:
+            for candidate in main_response.candidates:
+                messages.append(candidate.content)
+        if results:
+            messages.append(types.Content(role="user", parts=results))
+        else:
+            print(main_response.text)
+            break
+    else:
+        print("Max iterations reached without a final response")
+        exit(1)
 
 def generate_content(client, messages, verbose, prompt):
     response = client.models.generate_content(
@@ -55,8 +68,10 @@ def generate_content(client, messages, verbose, prompt):
 
             if verbose:
                 print(f"-> {function_call_result.parts[0].function_response.response}")
+        return response, function_results_list
     else:
-        print(response.text)
+        return response, None
+    
 
 if __name__ == "__main__":
     main()
